@@ -1,0 +1,14 @@
+
+{
+  "name": "jarvis-ai-server",
+  "version": "1.0.0",
+  "description": "JARVIS AI backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "openai": "^4.77.0"
+  }
+}
