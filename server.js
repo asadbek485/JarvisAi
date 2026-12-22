@@ -75,10 +75,11 @@ const PAGE = `<!DOCTYPE html>
   <button type="submit">➤</button>
 </form>
 <script>
+(function () {
   var box = document.getElementById("box");
   var input = document.getElementById("t");
   var secret = localStorage.getItem("jsecret") || "";
-  var history = [];
+  var chatLog = [];
   var speakOn = localStorage.getItem("jspeak") === "1";
   var spk = document.getElementById("spk");
   spk.textContent = speakOn ? "Ovoz: yoqiq" : "Ovoz: o'chiq";
@@ -94,10 +95,10 @@ const PAGE = `<!DOCTYPE html>
 
   function say(text) {
     if (!window.speechSynthesis) return;
-    speechSynthesis.cancel();
+    window.speechSynthesis.cancel();
     var u = new SpeechSynthesisUtterance(text);
     u.lang = "uz-UZ";
-    speechSynthesis.speak(u);
+    window.speechSynthesis.speak(u);
   }
 
   async function send(text) {
@@ -109,28 +110,28 @@ const PAGE = `<!DOCTYPE html>
       localStorage.setItem("jsecret", secret);
     }
     add("user", text);
-    history.push({ role: "user", content: text });
+    chatLog.push({ role: "user", content: text });
     var wait = add("bot", "...");
     try {
       var r = await fetch("/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-jarvis-secret": secret },
-        body: JSON.stringify({ messages: history })
+        body: JSON.stringify({ messages: chatLog })
       });
       var data = await r.json();
       if (r.status === 401) {
         secret = "";
         localStorage.removeItem("jsecret");
-        history.pop();
+        chatLog.pop();
         wait.textContent = "Parol noto'g'ri. Qayta yozib ko'ring.";
         return;
       }
       if (!r.ok) throw new Error(data.error || "Noma'lum xatolik");
       wait.textContent = data.reply;
-      history.push({ role: "assistant", content: data.reply });
+      chatLog.push({ role: "assistant", content: data.reply });
       if (speakOn) say(data.reply);
     } catch (e) {
-      history.pop();
+      chatLog.pop();
       wait.textContent = "Xato: " + e.message;
     }
   }
@@ -146,11 +147,11 @@ const PAGE = `<!DOCTYPE html>
     speakOn = !speakOn;
     localStorage.setItem("jspeak", speakOn ? "1" : "0");
     spk.textContent = speakOn ? "Ovoz: yoqiq" : "Ovoz: o'chiq";
-    if (!speakOn && window.speechSynthesis) speechSynthesis.cancel();
+    if (!speakOn && window.speechSynthesis) window.speechSynthesis.cancel();
   };
 
   document.getElementById("clr").onclick = function () {
-    history = [];
+    chatLog = [];
     box.innerHTML = "";
     add("bot", "Salom! Men JARVIS. Sizga qanday yordam bera olaman?");
   };
@@ -168,6 +169,7 @@ const PAGE = `<!DOCTYPE html>
   };
 
   add("bot", "Salom! Men JARVIS. Sizga qanday yordam bera olaman?");
+})();
 </script>
 </body>
 </html>`;
